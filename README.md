@@ -80,4 +80,4 @@ curl -fsSL https://raw.githubusercontent.com/joshkingsol/farsirouter-cli/main/in
 
 [MIT](LICENSE) — اسکریپت نصب این ریپو.
 
-**Kilo CLI** محصول [Kilo Code](https://github.com/Kilo-Org/kilocode) است (مجوز MIT) و نام و نشان آن متعلق به صاحبانش است. این ریپو به آن وابسته است اما وابسته به آن نیست و هیچ وابستگی رسمی‌ای با آن ندارد. سهم کد OpenCode (پایهٔ Kilo CLI) متعلق به سازندگان آن است.
+**Kilo CLI** محصول [Kilo Code](https://github.com/Kilo-Org/kilocode) است (مجوز MIT) و نام و نشان آن متعلق به صاحبانش است. این ریپو فقط از نصب رسمی آن استفاده می‌کند؛ هیچ وابستگی رسمی یا تأییدشده‌ای با آن ندارد. سهم کد OpenCode (پایهٔ Kilo CLI) متعلق به سازندگان آن است.
