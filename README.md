@@ -72,7 +72,7 @@ curl -fsSL https://farsirouter.ir/install | FARSIROUTER_MIRROR="file://$HOME/Dow
 پس برای نصب روی سرور خودتان فقط همین دو متغیر را عوض کنید:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/joshkingsol/farsirouter-cli/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FarsiRouter/farsirouter-cli/main/install.sh \
   | FARSIROUTER_SITE=https://your-site.example FARSIROUTER_API_BASE=https://api.your-site.example/v1 bash
 ```
 
