@@ -148,6 +148,73 @@ install_kilo() {
   rm -rf "$FR_HOME/kilo.old"
 }
 
+# ---------------------------------------------------------------- branding
+
+# Kilo TUI plugin that replaces the home-screen logo with FARSIROUTER block
+# letters and a "Powered by Kilo Code" tagline. Loaded via KILO_TUI_CONFIG.
+write_branding() {
+  cat >"$FR_HOME/logo.tsx" <<'LOGO'
+import { useTerminalDimensions } from "@opentui/solid"
+import { createMemo } from "solid-js"
+
+const LOGO_TEXT = "FARSIROUTER"
+const TAGLINE = "Powered by Kilo Code"
+
+function hex(v: number) {
+  return v.toString(16).padStart(2, "0")
+}
+
+// 0.25 tint of primary over the background, like Kilo's logo shadow.
+function shadowColor(primary: { toInts(): [number, number, number, number] }, background: {
+  toInts(): [number, number, number, number]
+}) {
+  const [pr, pg, pb] = primary.toInts()
+  const [br, bg, bb] = background.toInts()
+  const mix = (a: number, b: number) => Math.round(a * 0.25 + b * 0.75)
+  return `#${hex(mix(pr, br))}${hex(mix(pg, bg))}${hex(mix(pb, bb))}`
+}
+
+function Logo(props: { api: any }) {
+  const size = useTerminalDimensions()
+  const font = createMemo(() => {
+    const width = size().width
+    if (width >= 100) return "block"
+    if (width >= 56) return "grid"
+    return "tiny"
+  })
+  const theme = props.api.theme.current
+
+  return (
+    <box flexDirection="column" alignItems="center">
+      <ascii_font
+        text={LOGO_TEXT}
+        font={font()}
+        color={[theme.primary, shadowColor(theme.primary, theme.background)]}
+        selectable={false}
+      />
+      <box height={1} />
+      <text fg={theme.textMuted} selectable={false}>
+        {TAGLINE}
+      </text>
+    </box>
+  )
+}
+
+const tui = async (api: any) => {
+  api.slots.register({
+    order: 0,
+    slots: {
+      home_logo() {
+        return <Logo api={api} />
+      },
+    },
+  })
+}
+
+export default { id: "farsirouter-logo", tui }
+LOGO
+}
+
 # ---------------------------------------------------------------- wrapper
 
 write_wrapper() {
@@ -163,6 +230,8 @@ set -euo pipefail
 FR_HOME="${FARSIROUTER_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
 KEY_FILE="$FR_HOME/api_key"
 CONFIG="$FR_HOME/config.json"
+LOGO="$FR_HOME/logo.tsx"
+TUI_CONFIG="$FR_HOME/tui.json"
 
 die() { printf 'farsirouter: %s\n' "$*" >&2; exit 1; }
 
@@ -265,6 +334,12 @@ export KILO_CONFIG="$CONFIG"
 export KILO_TELEMETRY_LEVEL=off
 export KILO_DISABLE_AUTOUPDATE=1
 export KILO_DISABLE_MODELS_FETCH=1
+
+# FarsiRouter logo (only when not already configured and the plugin exists).
+if [ -z "${KILO_TUI_CONFIG:-}" ] && [ -f "$LOGO" ]; then
+  printf '{"plugin":["file://%s"]}\n' "$(printf '%s' "$LOGO" | sed 's/ /%20/g')" >"$TUI_CONFIG"
+  export KILO_TUI_CONFIG="$TUI_CONFIG"
+fi
 exec "$FR_HOME/kilo/kilo" "$@"
 WRAPPER
   } >"$out.tmp"
@@ -339,6 +414,7 @@ main() {
   say "${BOLD}FarsiRouter CLI${NC} ${DIM}(Kilo CLI $VERSION, $TARGET)${NC}"
   install_kilo
   write_wrapper
+  write_branding
   NEW_SHELL_HINT=""
   add_to_path
   setup_key
